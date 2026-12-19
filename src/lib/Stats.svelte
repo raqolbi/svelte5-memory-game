@@ -1,9 +1,9 @@
-<!-- The numbers above the board. It only displays what it is given. -->
+<!-- Moves, time and best score above the board. It only displays what it is given. -->
 <script>
   import { formatTime } from './format.js';
   import { getTexts } from './i18n.js';
 
-  let { moves, seconds } = $props();
+  let { moves, seconds, best } = $props();
 
   const t = getTexts();
 </script>
@@ -17,6 +17,10 @@
   <div>
     <dt>{t().time}</dt>
     <dd>{formatTime(seconds)}</dd>
+  </div>
+  <div>
+    <dt>{t().best}</dt>
+    <dd>{best ? `${best.moves} · ${formatTime(best.seconds)}` : t().noBest}</dd>
   </div>
 </dl>
 
