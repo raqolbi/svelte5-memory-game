@@ -4,6 +4,11 @@
   // 8 pairs = 16 cards. $state also notices changes deep inside the array,
   // so `card.flipped = true` is enough to update that one card on the page.
   let cards = $state(createDeck(8));
+  let moves = $state(0);
+
+  // $derived is worked out from other state and kept up to date by Svelte.
+  // Nobody sets `won` by hand, so it can never disagree with the cards.
+  const won = $derived(cards.every((card) => card.matched));
 
   /** How long two different cards stay face up before turning back, in ms. */
   const MISMATCH_DELAY = 800;
@@ -23,8 +28,10 @@
     selected.push(card);
     if (selected.length < 2) return;
 
+    // Two cards are face up: that is one move.
     const [first, second] = selected;
     selected = [];
+    moves += 1;
 
     if (first.emoji === second.emoji) {
       first.matched = true;
@@ -45,6 +52,7 @@
 <section class="memory-game">
   <h1>Memory Match</h1>
   <p class="intro">Flip two cards at a time and find every pair.</p>
+  <p class="moves">Moves: {moves}</p>
 
   <div class="board">
     <ul aria-label="Cards">
@@ -69,8 +77,8 @@
   </div>
 
   <!-- {#if} shows its content only while the condition is true. -->
-  {#if cards.every((card) => card.matched)}
-    <p class="won">You won!</p>
+  {#if won}
+    <p class="won">You won in {moves} moves!</p>
   {/if}
 </section>
 
@@ -122,6 +130,12 @@
   .intro {
     margin: 0;
     color: var(--muted);
+  }
+
+  .moves {
+    margin: 0;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
   }
 
   /* Makes the board a "container", so the cards can size their emoji from its width. */
