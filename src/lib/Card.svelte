@@ -70,7 +70,7 @@
     border-radius: var(--radius);
     backface-visibility: hidden;
     /* cqi = 1% of the board's width, so the emoji grows and shrinks with the board. */
-    font-size: calc(42cqi / 4);
+    font-size: calc(42cqi / var(--cols, 4));
     line-height: 1;
   }
 

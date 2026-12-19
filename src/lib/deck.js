@@ -1,6 +1,13 @@
-// The cards. Plain JavaScript: no Svelte here.
+// The cards and boards. Plain JavaScript: no Svelte here.
+
+// A board is always square: `cols` × `cols` cards, which is `pairs` × 2.
+export const LEVELS = {
+  easy: { cols: 4, pairs: 8 },
+  hard: { cols: 6, pairs: 18 },
+};
 
 // Emoji look the same in every language, so the game needs no word lists.
+// There must be at least as many as the biggest board has pairs (18).
 export const EMOJIS = [
   '🍎', '🍌', '🍇', '🍉', '🍓', '🍒', '🍑', '🍍', '🥝',
   '🥥', '🥕', '🌽', '🥑', '🍆', '🍄', '🥨', '🧀', '🍩',
