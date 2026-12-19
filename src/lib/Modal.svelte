@@ -1,11 +1,13 @@
 <!-- A box that appears over the board, like the "You won!" message.
      It does not know what it shows: the parent passes the content in as snippets. -->
-<script>
+<script lang="ts">
+  import type { Snippet } from 'svelte';
   import { fade, scale } from 'svelte/transition';
 
-  // A snippet is a piece of markup passed in by the parent. `children` is whatever is
+  // A Snippet is a piece of markup passed in by the parent. `children` is whatever is
   // written between <Modal> and </Modal>; `actions` is an optional named one for buttons.
-  let { title, children, actions } = $props();
+  let { title, children, actions }: { title: string; children: Snippet; actions?: Snippet } =
+    $props();
 
   // Links the dialog to its heading for screen readers; random so two modals never share it.
   const titleId = `modal-title-${Math.random().toString(36).slice(2)}`;

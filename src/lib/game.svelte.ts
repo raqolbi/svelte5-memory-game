@@ -1,16 +1,20 @@
-// The rules of the game, with no buttons or styles. The `.svelte.js` ending lets this
-// plain JavaScript file use runes like $state, so the screen updates when the game changes.
+// The rules of the game, with no buttons or styles. The `.svelte.ts` ending lets this
+// plain TypeScript file use runes like $state, so the screen updates when the game changes.
 
-import { createDeck, LEVELS } from './deck.js';
+import { createDeck, LEVELS, type Card, type Level } from './deck';
 
 /** How long two different cards stay face up before turning back, in ms. */
 export const MISMATCH_DELAY = 800;
 
+export type Status = 'ready' | 'playing' | 'won';
+
 export class MemoryGame {
+  readonly level: Level;
+
   // $state fields: when one changes, every part of the page that shows it updates.
   // `cards` is an array of objects, and Svelte also notices changes deep inside it,
   // like `card.flipped = true`.
-  cards = $state([]);
+  cards = $state<Card[]>([]);
   moves = $state(0);
   seconds = $state(0);
   /** True while two different cards are face up, so a third click is ignored. */
@@ -19,22 +23,22 @@ export class MemoryGame {
   // $derived fields are worked out from other state and kept up to date by Svelte.
   // Nobody sets `won` by hand, so it can never disagree with the cards.
   won = $derived(this.cards.length > 0 && this.cards.every((card) => card.matched));
-  status = $derived(
+  status: Status = $derived(
     this.won ? 'won' : this.cards.some((card) => card.flipped) ? 'playing' : 'ready',
   );
 
   // Fields starting with # are private: only code inside this class can use them.
   // They are not $state because nothing on screen shows them.
-  #selected = [];
-  #timeout;
+  #selected: Card[] = [];
+  #timeout: ReturnType<typeof setTimeout> | undefined;
 
-  constructor(level, random = Math.random) {
+  constructor(level: Level, random: () => number = Math.random) {
     this.level = level;
     this.cards = createDeck(LEVELS[level].pairs, random);
   }
 
   /** What happens when the player clicks the card at `index`. */
-  flip(index) {
+  flip(index: number) {
     const card = this.cards[index];
     // Clicks that should do nothing: waiting for a wrong pair to turn back,
     // a card that is already face up, or one that is already matched.

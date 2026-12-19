@@ -1,10 +1,12 @@
-<!-- The grid of cards. It passes `onflip` straight on to each card. -->
-<script>
+<!-- The grid of cards. -->
+<script lang="ts">
   import { scale } from 'svelte/transition';
   import CardView from './Card.svelte';
-  import { getTexts } from './i18n.js';
+  import type { Card } from './deck';
+  import { getTexts } from './i18n';
 
-  let { cards, cols, onflip } = $props();
+  let { cards, cols, onflip }: { cards: Card[]; cols: number; onflip: (index: number) => void } =
+    $props();
 
   const t = getTexts();
 </script>

@@ -2,7 +2,9 @@
 // they ask for it here, so adding a language means adding one more block below.
 
 import { createContext } from 'svelte';
-import { formatTime } from './format.js';
+import { formatTime } from './format';
+
+export type Lang = 'en' | 'id';
 
 export const TEXTS = {
   en: {
@@ -19,14 +21,15 @@ export const TEXTS = {
     restart: 'New game',
     menu: 'Menu',
     won: 'You won!',
-    wonSummary: (moves, seconds) => `${moves} moves in ${formatTime(seconds)}.`,
+    wonSummary: (moves: number, seconds: number) =>
+      `${moves} moves in ${formatTime(seconds)}.`,
     newRecord: 'New best score!',
     playAgain: 'Play again',
     // The labels below are read out by screen readers, since the cards show no words.
     board: 'Cards',
-    cardHidden: (n) => `Card ${n}, face down`,
-    cardShown: (n, emoji) => `Card ${n}, ${emoji}`,
-    cardMatched: (n, emoji) => `Card ${n}, ${emoji}, matched`,
+    cardHidden: (n: number) => `Card ${n}, face down`,
+    cardShown: (n: number, emoji: string) => `Card ${n}, ${emoji}`,
+    cardMatched: (n: number, emoji: string) => `Card ${n}, ${emoji}, matched`,
   },
   id: {
     title: 'Tebak Pasangan',
@@ -42,17 +45,20 @@ export const TEXTS = {
     restart: 'Main lagi',
     menu: 'Menu',
     won: 'Kamu menang!',
-    wonSummary: (moves, seconds) => `${moves} langkah dalam ${formatTime(seconds)}.`,
+    wonSummary: (moves: number, seconds: number) =>
+      `${moves} langkah dalam ${formatTime(seconds)}.`,
     newRecord: 'Rekor baru!',
     playAgain: 'Main lagi',
     board: 'Kartu',
-    cardHidden: (n) => `Kartu ${n}, tertutup`,
-    cardShown: (n, emoji) => `Kartu ${n}, ${emoji}`,
-    cardMatched: (n, emoji) => `Kartu ${n}, ${emoji}, sudah cocok`,
+    cardHidden: (n: number) => `Kartu ${n}, tertutup`,
+    cardShown: (n: number, emoji: string) => `Kartu ${n}, ${emoji}`,
+    cardMatched: (n: number, emoji: string) => `Kartu ${n}, ${emoji}, sudah cocok`,
   },
 };
+
+export type Texts = (typeof TEXTS)['en'];
 
 // Context passes a value from a component to everything inside it, without handing it
 // down as a prop through every layer. App.svelte calls setTexts; any component inside
 // can call getTexts. It holds a function (a getter) so a change of language still shows.
-export const [getTexts, setTexts] = createContext();
+export const [getTexts, setTexts] = createContext<() => Texts>();
