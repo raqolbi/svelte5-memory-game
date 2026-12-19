@@ -51,6 +51,39 @@ Open the address it prints (usually http://localhost:5173). Edit any file in `sr
 | `npm run check` | Looks for type mistakes in the Svelte and TypeScript files |
 | `npm run build` | Makes the final files in `dist/`, ready to put on any web host |
 
+## Follow along, part by part
+
+Every part of the series that changes the code has a git tag with the code as it is at the end of that part. Jump to any of them, run it, and compare it with the part before:
+
+```sh
+git checkout part-05          # the code at the end of part 5
+npm install && npm run dev
+git diff part-04 part-05      # exactly what part 5 changed
+git checkout main             # back to the finished game
+```
+
+| Tag | What it adds |
+| --- | --- |
+| `part-01` | An empty project from the Vite template |
+| `part-02` | One card, with its own styles |
+| `part-03` | The card flips when clicked (`$state`) |
+| `part-04` | A 4×4 board of shuffled cards (`{#each}`) |
+| `part-05` | Pairs stay open, wrong pairs turn back (`{#if}`) |
+| `part-06` | A move counter and a win check (`$derived`) |
+| `part-07` | `Card` and `Stats` components (props) |
+| `part-08` | Cards report clicks to the board (callback props) |
+| `part-09` | A timer (`$effect`) |
+| `part-10` | A menu with two boards (`bind:group`, `$bindable`) |
+| `part-11` | Animations (transitions, `{#key}`) |
+| `part-12` | The rules move into a class; text in two languages (context) |
+| `part-13` | The "You won!" box (snippets) |
+| `part-14` | Best scores that survive a reload (`localStorage`) |
+| `part-15` | TypeScript |
+| `part-16` | Tests (Vitest) |
+| `part-17` | This README and the guide to the code; same as `main` |
+
+Parts 1–14 use plain JavaScript, so you can learn Svelte without types first. Part 15 moves everything to TypeScript.
+
 ## What's inside
 
 ```

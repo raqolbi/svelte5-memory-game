@@ -51,6 +51,39 @@ Buka alamat yang muncul (biasanya http://localhost:5173). Ubah file apa pun di `
 | `npm run check` | Mencari kesalahan tipe di file Svelte dan TypeScript |
 | `npm run build` | Membuat file jadi di `dist/`, siap ditaruh di hosting web mana pun |
 
+## Ikuti per bagian
+
+Setiap bagian seri yang mengubah kode punya git tag berisi kode di akhir bagian itu. Lompat ke tag mana pun, jalankan, lalu bandingkan dengan bagian sebelumnya:
+
+```sh
+git checkout part-05          # kode di akhir bagian 5
+npm install && npm run dev
+git diff part-04 part-05      # persis apa yang diubah bagian 5
+git checkout main             # kembali ke game versi jadi
+```
+
+| Tag | Yang ditambahkan |
+| --- | --- |
+| `part-01` | Proyek kosong dari template Vite |
+| `part-02` | Satu kartu, dengan style-nya sendiri |
+| `part-03` | Kartu terbalik saat diklik (`$state`) |
+| `part-04` | Papan 4×4 berisi kartu teracak (`{#each}`) |
+| `part-05` | Pasangan tetap terbuka, yang salah tertutup lagi (`{#if}`) |
+| `part-06` | Penghitung langkah dan cek menang (`$derived`) |
+| `part-07` | Komponen `Card` dan `Stats` (props) |
+| `part-08` | Kartu melaporkan klik ke papan (callback props) |
+| `part-09` | Timer (`$effect`) |
+| `part-10` | Menu dengan dua papan (`bind:group`, `$bindable`) |
+| `part-11` | Animasi (transition, `{#key}`) |
+| `part-12` | Aturan main pindah ke class; teks dua bahasa (context) |
+| `part-13` | Kotak "Kamu menang!" (snippet) |
+| `part-14` | Skor terbaik yang tetap ada setelah reload (`localStorage`) |
+| `part-15` | TypeScript |
+| `part-16` | Tes (Vitest) |
+| `part-17` | README ini dan panduan kode; sama dengan `main` |
+
+Bagian 1–14 memakai JavaScript biasa, supaya kamu bisa belajar Svelte tanpa tipe dulu. Bagian 15 memindahkan semuanya ke TypeScript.
+
 ## Isi repo
 
 ```
