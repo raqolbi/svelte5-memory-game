@@ -19,5 +19,13 @@
     "typescript": "~6.0.3",
     "vite": "^8.4.3",
     "vitest": "^5.1.2"
-  }
+  },
+  "description": "A small memory card game built step by step to learn Svelte 5.",
+  "license": "MIT",
+  "author": "Ramadian Nurqolbi (https://raqolbi.my.id)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/raqolbi/svelte5-memory-game.git"
+  },
+  "homepage": "https://github.com/raqolbi/svelte5-memory-game#readme"
 }

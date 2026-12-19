@@ -1,13 +1,19 @@
+<!-- A box that appears over the board, like the "You won!" message.
+     It does not know what it shows: the parent passes the content in as snippets. -->
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import { fade, scale } from 'svelte/transition';
 
+  // A Snippet is a piece of markup passed in by the parent. `children` is whatever is
+  // written between <Modal> and </Modal>; `actions` is an optional named one for buttons.
   let { title, children, actions }: { title: string; children: Snippet; actions?: Snippet } =
     $props();
 
+  // Links the dialog to its heading for screen readers; random so two modals never share it.
   const titleId = `modal-title-${Math.random().toString(36).slice(2)}`;
 </script>
 
+<!-- transition: plays when the element appears and again when it goes away. -->
 <div class="backdrop" transition:fade={{ duration: 150 }}>
   <div
     class="modal"
@@ -17,6 +23,7 @@
     transition:scale={{ start: 0.9, duration: 200 }}
   >
     <h2 id={titleId}>{title}</h2>
+    <!-- {@render} draws a snippet here. -->
     {@render children()}
     {#if actions}
       <div class="actions">{@render actions()}</div>
@@ -25,6 +32,7 @@
 </div>
 
 <style>
+  /* Covers only the board (its parent has position: relative), not the whole page. */
   .backdrop {
     position: absolute;
     inset: 0;

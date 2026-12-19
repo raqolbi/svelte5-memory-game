@@ -1,9 +1,12 @@
+<!-- The start screen: pick a board and press Play. -->
 <script lang="ts">
   import type { BestScores } from './best-scores';
   import type { Level } from './deck';
   import { formatTime } from './format';
   import { getTexts } from './i18n';
 
+  // $bindable lets the parent write <Menu bind:level />: when the player picks a board here,
+  // the parent's `level` changes too. Normal props only flow from parent to child.
   let {
     level = $bindable('easy'),
     best,
@@ -14,6 +17,8 @@
   const levels: Level[] = ['easy', 'hard'];
 </script>
 
+<!-- A real <form>, so pressing Enter starts the game too.
+     preventDefault stops the browser from reloading the page on submit. -->
 <form
   class="menu"
   onsubmit={(event) => {
@@ -24,8 +29,11 @@
   <fieldset>
     <legend>{t().chooseLevel}</legend>
     {#each levels as option (option)}
+      <!-- A declaration tag: a small value worked out for each item of the list. -->
       {const score = $derived(best[option])}
       <label class={{ selected: level === option }}>
+        <!-- bind:group ties the radio buttons to `level`: picking one sets `level`,
+             and changing `level` from code selects the matching button. -->
         <input type="radio" name="level" value={option} bind:group={level} />
         <span class="name">{t()[option]}</span>
         <span class="best">
@@ -71,6 +79,7 @@
     border-color: var(--accent);
   }
 
+  /* Show the keyboard focus on the whole option, not just the small radio circle. */
   label:has(input:focus-visible) {
     outline: 3px solid var(--focus);
     outline-offset: 2px;

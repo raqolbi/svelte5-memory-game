@@ -1,3 +1,6 @@
+// Every word the game shows, in English and Indonesian. Components never hard-code text;
+// they ask for it here, so adding a language means adding one more block below.
+
 import { createContext } from 'svelte';
 import { formatTime } from './format';
 
@@ -22,6 +25,7 @@ export const TEXTS = {
       `${moves} moves in ${formatTime(seconds)}.`,
     newRecord: 'New best score!',
     playAgain: 'Play again',
+    // The labels below are read out by screen readers, since the cards show no words.
     board: 'Cards',
     cardHidden: (n: number) => `Card ${n}, face down`,
     cardShown: (n: number, emoji: string) => `Card ${n}, ${emoji}`,
@@ -54,5 +58,7 @@ export const TEXTS = {
 
 export type Texts = (typeof TEXTS)['en'];
 
-/** The texts are shared as a getter so components follow a change of language. */
+// Context passes a value from a component to everything inside it, without handing it
+// down as a prop through every layer. App.svelte calls setTexts; any component inside
+// can call getTexts. It holds a function (a getter) so a change of language still shows.
 export const [getTexts, setTexts] = createContext<() => Texts>();

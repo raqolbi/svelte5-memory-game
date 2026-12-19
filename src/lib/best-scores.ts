@@ -1,3 +1,6 @@
+// Best scores, saved in the browser's localStorage so they survive a page reload.
+// localStorage only stores text, so the scores are turned into JSON and back.
+
 import type { Level } from './deck';
 
 export type Score = { moves: number; seconds: number };
@@ -5,6 +8,7 @@ export type BestScores = Partial<Record<Level, Score>>;
 
 const KEY = 'svelte5-memory-game:best';
 
+// Stored data can be edited by anyone in the browser's dev tools, so check its shape.
 function isScore(value: unknown): value is Score {
   if (typeof value !== 'object' || value === null) return false;
   const { moves, seconds } = value as Record<string, unknown>;

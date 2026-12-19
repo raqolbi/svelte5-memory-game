@@ -1,3 +1,5 @@
+<!-- The whole game. It owns the state that several parts share (the current game,
+     the chosen board, the best scores) and decides which screen to show. -->
 <script lang="ts">
   import { loadBest, saveBest, type BestScores } from './lib/best-scores';
   import Board from './lib/Board.svelte';
@@ -8,12 +10,15 @@
   import Modal from './lib/Modal.svelte';
   import Stats from './lib/Stats.svelte';
 
+  // Whoever places the game on a page can choose its language: <App lang="id" />.
   let { lang = 'en' }: { lang?: Lang } = $props();
 
   const t = $derived(TEXTS[lang]);
   setTexts(() => t);
 
   let level = $state<Level>('easy');
+  // null means no game yet, so the menu shows. $state.raw: Svelte only watches for a new
+  // game being put here; the game object already tracks its own changes inside.
   let game = $state.raw<MemoryGame | null>(null);
   let best = $state<BestScores>(loadBest());
   let newRecord = $state(false);
@@ -29,6 +34,8 @@
     game = null;
   }
 
+  // The best score is saved right here, as a result of the click that wins the game.
+  // No $effect is needed for that: an effect is for keeping something outside Svelte in sync.
   function flip(index: number) {
     if (!game) return;
     game.flip(index);
@@ -39,7 +46,9 @@
     }
   }
 
-  // The clock runs only while a game is being played.
+  // $effect runs after the page updates, and again whenever something it reads changes.
+  // Here it starts a one-second timer while a game is being played. The function it
+  // returns runs before the next run (or when the component goes away), stopping the timer.
   $effect(() => {
     const current = game;
     if (current?.status !== 'playing') return;
@@ -51,6 +60,7 @@
   $effect(() => () => game?.destroy());
 </script>
 
+<!-- <svelte:window> listens to the whole browser window: Escape goes back to the menu. -->
 <svelte:window
   onkeydown={(event) => {
     if (event.key === 'Escape' && game) backToMenu();
@@ -70,11 +80,15 @@
     </div>
 
     <div class="play-area">
+      <!-- {#key} rebuilds the board whenever `game` is a new game, so the cards
+           deal in again instead of quietly changing in place. -->
       {#key game}
         <Board cards={game.cards} cols={LEVELS[game.level].cols} onflip={flip} />
       {/key}
 
       {#if game.won}
+        <!-- Everything between the tags becomes the modal's `children` snippet;
+             {#snippet actions()} is passed as its `actions` snippet. -->
         <Modal title={t.won}>
           <p>{t.wonSummary(game.moves, game.seconds)}</p>
           {#if newRecord}
@@ -82,6 +96,8 @@
           {/if}
 
           {#snippet actions()}
+            <!-- {@attach} runs a function on the real element once it is on the page:
+                 here it moves the keyboard focus to this button. -->
             <button class="primary" onclick={start} {@attach (node) => node.focus()}>
               {t.playAgain}
             </button>
@@ -97,6 +113,8 @@
 </section>
 
 <style>
+  /* All colours live here as variables. Child components use them with var(--name),
+     so changing the look of the whole game means changing only this list. */
   .memory-game {
     --radius: 12px;
     --text: #1f2328;
@@ -123,6 +141,7 @@
     font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   }
 
+  /* Dark colours for people whose device is set to dark mode. */
   @media (prefers-color-scheme: dark) {
     .memory-game {
       --text: #e6edf3;
@@ -162,6 +181,7 @@
     gap: 0.5rem;
   }
 
+  /* Lets the modal's backdrop cover exactly this area. */
   .play-area {
     position: relative;
   }
@@ -171,6 +191,8 @@
     font-weight: 600;
   }
 
+  /* :global reaches past this component, so every button inside the game, in any
+     component, shares one look. */
   .memory-game :global(button) {
     min-height: 2.75rem;
     padding: 0.5rem 1rem;

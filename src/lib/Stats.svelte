@@ -1,3 +1,4 @@
+<!-- Moves, time and best score above the board. It only displays what it is given. -->
 <script lang="ts">
   import type { Score } from './best-scores';
   import { formatTime } from './format';
@@ -8,6 +9,7 @@
   const t = getTexts();
 </script>
 
+<!-- <dl> is a list of names (dt) and values (dd), which is what these numbers are. -->
 <dl class="stats">
   <div>
     <dt>{t().moves}</dt>
@@ -41,6 +43,7 @@
     margin: 0;
     font-size: 1.15rem;
     font-weight: 600;
+    /* Every digit gets the same width, so the timer does not wobble as it counts. */
     font-variant-numeric: tabular-nums;
   }
 </style>

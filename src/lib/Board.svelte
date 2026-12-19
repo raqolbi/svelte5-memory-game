@@ -1,3 +1,4 @@
+<!-- The grid of cards. -->
 <script lang="ts">
   import { scale } from 'svelte/transition';
   import CardView from './Card.svelte';
@@ -10,8 +11,13 @@
   const t = getTexts();
 </script>
 
+<!-- style:--cols hands the number of columns to the CSS below (and to Card.svelte). -->
 <div class="board" style:--cols={cols}>
   <ul aria-label={t().board}>
+    <!-- {#each} repeats the <li> once per card. `(card.id)` is the key: it tells Svelte
+         which card is which, so it updates the right one instead of rebuilding them all.
+         in:scale makes each card grow in, a little after the one before it (the delay).
+         |global lets it play when the whole board first appears, not only on later changes. -->
     {#each cards as card, index (card.id)}
       <li in:scale|global={{ start: 0.6, duration: 250, delay: index * 20 }}>
         <CardView {card} {index} {onflip} />
@@ -21,6 +27,7 @@
 </div>
 
 <style>
+  /* Makes the board a "container", so the cards can size their emoji from its width. */
   .board {
     container-type: inline-size;
     width: 100%;
