@@ -1,0 +1,16 @@
+/* Page styles for running the game on its own. The game's own look lives in its components. */
+:root {
+  color-scheme: light dark;
+}
+
+body {
+  margin: 0;
+  padding: clamp(1rem, 4vw, 3rem);
+  background: #f6f8fa;
+}
+
+@media (prefers-color-scheme: dark) {
+  body {
+    background: #0d1117;
+  }
+}
