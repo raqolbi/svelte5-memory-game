@@ -1,17 +1,21 @@
 <!-- One card on the board. It only shows the card and reports clicks;
-     the rules about what a click does live in App.svelte. -->
+     the rules about what a click does live in game.svelte.js. -->
 <script>
+  import { getTexts } from './i18n.js';
+
   // `onflip` is a function from the parent. Calling it is how a child tells its parent
   // that something happened: <Card {card} {index} {onflip} />.
   let { card, index, onflip } = $props();
 
+  const t = getTexts();
+
   // What a screen reader says for this card. It never gives away a face-down card.
   const label = $derived(
     card.matched
-      ? `Card ${index + 1}, ${card.emoji}, matched`
+      ? t().cardMatched(index + 1, card.emoji)
       : card.flipped
-        ? `Card ${index + 1}, ${card.emoji}`
-        : `Card ${index + 1}, face down`,
+        ? t().cardShown(index + 1, card.emoji)
+        : t().cardHidden(index + 1),
   );
 </script>
 
