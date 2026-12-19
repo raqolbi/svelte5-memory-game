@@ -1,23 +1,51 @@
-<!-- How one card looks. For now it only shows the card; the button around it,
-     and what a click does, still live in App.svelte. -->
+<!-- One card on the board. It only shows the card and reports clicks;
+     the rules about what a click does live in App.svelte. -->
 <script>
-  // $props() receives what the parent passes in: <Card {card} />.
-  let { card } = $props();
+  // `onflip` is a function from the parent. Calling it is how a child tells its parent
+  // that something happened: <Card {card} {index} {onflip} />.
+  let { card, index, onflip } = $props();
+
+  // What a screen reader says for this card. It never gives away a face-down card.
+  const label = $derived(
+    card.matched
+      ? `Card ${index + 1}, ${card.emoji}, matched`
+      : card.flipped
+        ? `Card ${index + 1}, ${card.emoji}`
+        : `Card ${index + 1}, face down`,
+  );
 </script>
 
-<span class={['card', { flipped: card.flipped, matched: card.matched }]}>
+<!-- A real <button>, so it works with a mouse, a finger and the keyboard (Tab, Enter, Space). -->
+<button
+  class={['card', { flipped: card.flipped, matched: card.matched }]}
+  aria-label={label}
+  aria-disabled={card.matched}
+  onclick={() => onflip(index)}
+>
   <span class="inner">
     <span class="face back" aria-hidden="true"></span>
     <span class="face front" aria-hidden="true">{card.emoji}</span>
   </span>
-</span>
+</button>
 
 <style>
   .card {
     display: block;
     width: 100%;
     aspect-ratio: 1;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    cursor: pointer;
     perspective: 600px;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .card:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+    border-radius: var(--radius);
   }
 
   /* The flip: both faces sit on top of each other, and .inner turns half a circle. */
@@ -62,6 +90,10 @@
     background: var(--card-front);
     border: 2px solid var(--border);
     transform: rotateY(180deg);
+  }
+
+  .matched {
+    cursor: default;
   }
 
   .matched .front {

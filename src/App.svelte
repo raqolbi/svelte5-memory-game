@@ -1,5 +1,5 @@
 <script>
-  import Card from './lib/Card.svelte';
+  import Board from './lib/Board.svelte';
   import { createDeck } from './lib/deck.js';
   import Stats from './lib/Stats.svelte';
 
@@ -56,24 +56,7 @@
   <p class="intro">Flip two cards at a time and find every pair.</p>
   <Stats {moves} />
 
-  <div class="board">
-    <ul aria-label="Cards">
-      <!-- {#each} repeats the <li> once per card. `(card.id)` is the key: it tells Svelte
-           which card is which, so it updates the right one instead of rebuilding them all. -->
-      {#each cards as card, index (card.id)}
-        <li>
-          <button
-            class="card-button"
-            aria-label={card.flipped ? `Card ${index + 1}, ${card.emoji}` : `Card ${index + 1}, face down`}
-            aria-disabled={card.matched}
-            onclick={() => flip(index)}
-          >
-            <Card {card} />
-          </button>
-        </li>
-      {/each}
-    </ul>
-  </div>
+  <Board {cards} onflip={flip} />
 
   <!-- {#if} shows its content only while the condition is true. -->
   {#if won}
@@ -81,8 +64,8 @@
   {/if}
 </section>
 
-<!-- Styles in a .svelte file only apply to this file, so `.card` here
-     cannot clash with a `.card` anywhere else on the page. -->
+<!-- Styles in a .svelte file only apply to this file: `h1` here does not
+     change headings anywhere else on the page. -->
 <style>
   .memory-game {
     --radius: 12px;
@@ -129,42 +112,6 @@
   .intro {
     margin: 0;
     color: var(--muted);
-  }
-
-  /* Makes the board a "container", so the cards can size their emoji from its width. */
-  .board {
-    container-type: inline-size;
-    width: 100%;
-  }
-
-  ul {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: clamp(4px, 1.6cqi, 10px);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .card-button {
-    display: block;
-    width: 100%;
-    padding: 0;
-    border: 0;
-    background: none;
-    font: inherit;
-    cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
-  }
-
-  .card-button:focus-visible {
-    outline: 3px solid var(--focus);
-    outline-offset: 2px;
-    border-radius: var(--radius);
-  }
-
-  .card-button[aria-disabled='true'] {
-    cursor: default;
   }
 
   .won {
