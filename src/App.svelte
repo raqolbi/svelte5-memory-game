@@ -1,8 +1,9 @@
 <script>
-  const emoji = '🍎';
+  import { createDeck } from './lib/deck.js';
 
-  // $state makes a value reactive: when it changes, the page updates by itself.
-  let flipped = $state(false);
+  // 8 pairs = 16 cards. $state also notices changes deep inside the array,
+  // so `card.flipped = true` is enough to update that one card on the page.
+  let cards = $state(createDeck(8));
 </script>
 
 <section class="memory-game">
@@ -10,18 +11,24 @@
   <p class="intro">Flip two cards at a time and find every pair.</p>
 
   <div class="board">
-    <!-- The class list always has `card`, and adds `flipped` only when it is true.
-         onclick runs when the button is clicked, tapped, or pressed with Enter or Space. -->
-    <button
-      class={['card', { flipped }]}
-      aria-label={flipped ? emoji : 'Face-down card'}
-      onclick={() => (flipped = !flipped)}
-    >
-      <span class="inner">
-        <span class="face back" aria-hidden="true"></span>
-        <span class="face front" aria-hidden="true">{emoji}</span>
-      </span>
-    </button>
+    <ul aria-label="Cards">
+      <!-- {#each} repeats the <li> once per card. `(card.id)` is the key: it tells Svelte
+           which card is which, so it updates the right one instead of rebuilding them all. -->
+      {#each cards as card, index (card.id)}
+        <li>
+          <button
+            class={['card', { flipped: card.flipped }]}
+            aria-label={card.flipped ? `Card ${index + 1}, ${card.emoji}` : `Card ${index + 1}, face down`}
+            onclick={() => (card.flipped = !card.flipped)}
+          >
+            <span class="inner">
+              <span class="face back" aria-hidden="true"></span>
+              <span class="face front" aria-hidden="true">{card.emoji}</span>
+            </span>
+          </button>
+        </li>
+      {/each}
+    </ul>
   </div>
 </section>
 
@@ -69,8 +76,19 @@
     color: var(--muted);
   }
 
+  /* Makes the board a "container", so the cards can size their emoji from its width. */
   .board {
-    width: 6rem;
+    container-type: inline-size;
+    width: 100%;
+  }
+
+  ul {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: clamp(4px, 1.6cqi, 10px);
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
 
   .card {
@@ -113,7 +131,8 @@
     place-items: center;
     border-radius: var(--radius);
     backface-visibility: hidden;
-    font-size: 3rem;
+    /* cqi = 1% of the board's width, so the emoji grows and shrinks with the board. */
+    font-size: calc(42cqi / 4);
     line-height: 1;
   }
 
