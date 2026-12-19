@@ -1,16 +1,28 @@
 <script>
   import Board from './lib/Board.svelte';
   import { createDeck } from './lib/deck.js';
+  import { formatTime } from './lib/format.js';
   import Stats from './lib/Stats.svelte';
 
   // 8 pairs = 16 cards. $state also notices changes deep inside the array,
   // so `card.flipped = true` is enough to update that one card on the page.
   let cards = $state(createDeck(8));
   let moves = $state(0);
+  let seconds = $state(0);
 
   // $derived is worked out from other state and kept up to date by Svelte.
   // Nobody sets `won` by hand, so it can never disagree with the cards.
   const won = $derived(cards.every((card) => card.matched));
+  const status = $derived(won ? 'won' : cards.some((card) => card.flipped) ? 'playing' : 'ready');
+
+  // $effect runs after the page updates, and again whenever something it reads changes.
+  // Here it starts a one-second timer while the game is being played. The function it
+  // returns runs before the next run (or when the component goes away), stopping the timer.
+  $effect(() => {
+    if (status !== 'playing') return;
+    const id = setInterval(() => (seconds += 1), 1000);
+    return () => clearInterval(id);
+  });
 
   /** How long two different cards stay face up before turning back, in ms. */
   const MISMATCH_DELAY = 800;
@@ -54,13 +66,13 @@
 <section class="memory-game">
   <h1>Memory Match</h1>
   <p class="intro">Flip two cards at a time and find every pair.</p>
-  <Stats {moves} />
+  <Stats {moves} {seconds} />
 
   <Board {cards} onflip={flip} />
 
   <!-- {#if} shows its content only while the condition is true. -->
   {#if won}
-    <p class="won">You won in {moves} moves!</p>
+    <p class="won">You won! {moves} moves in {formatTime(seconds)}.</p>
   {/if}
 </section>
 
