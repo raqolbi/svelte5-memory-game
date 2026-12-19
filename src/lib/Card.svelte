@@ -1,0 +1,105 @@
+<script lang="ts">
+  import type { Card } from './deck';
+  import { getTexts } from './i18n';
+
+  let { card, index, onflip }: { card: Card; index: number; onflip: (index: number) => void } =
+    $props();
+
+  const t = getTexts();
+  const label = $derived(
+    card.matched
+      ? t().cardMatched(index + 1, card.emoji)
+      : card.flipped
+        ? t().cardShown(index + 1, card.emoji)
+        : t().cardHidden(index + 1),
+  );
+</script>
+
+<button
+  class={['card', { flipped: card.flipped, matched: card.matched }]}
+  aria-label={label}
+  aria-disabled={card.matched}
+  onclick={() => onflip(index)}
+>
+  <span class="inner">
+    <span class="face back" aria-hidden="true"></span>
+    <span class="face front" aria-hidden="true">{card.emoji}</span>
+  </span>
+</button>
+
+<style>
+  .card {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    cursor: pointer;
+    perspective: 600px;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .card:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+    border-radius: var(--radius);
+  }
+
+  .inner {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    transition: transform 0.3s ease;
+  }
+
+  .flipped .inner {
+    transform: rotateY(180deg);
+  }
+
+  .face {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    border-radius: var(--radius);
+    backface-visibility: hidden;
+    font-size: calc(42cqi / var(--cols, 4));
+    line-height: 1;
+  }
+
+  .back {
+    background:
+      radial-gradient(circle at 50% 50%, var(--card-back-dot) 18%, transparent 19%),
+      var(--card-back);
+    background-size: 50% 50%;
+  }
+
+  .card:not(.flipped):hover .back {
+    filter: brightness(1.08);
+  }
+
+  .front {
+    background: var(--card-front);
+    border: 2px solid var(--border);
+    transform: rotateY(180deg);
+  }
+
+  .matched {
+    cursor: default;
+  }
+
+  .matched .front {
+    background: var(--matched);
+    border-color: var(--matched-border);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .inner {
+      transition: none;
+    }
+  }
+</style>
