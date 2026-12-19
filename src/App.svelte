@@ -4,6 +4,42 @@
   // 8 pairs = 16 cards. $state also notices changes deep inside the array,
   // so `card.flipped = true` is enough to update that one card on the page.
   let cards = $state(createDeck(8));
+
+  /** How long two different cards stay face up before turning back, in ms. */
+  const MISMATCH_DELAY = 800;
+
+  // Plain variables: nothing on the page shows them, so they do not need $state.
+  let selected = [];
+  /** True while two different cards are face up, so a third click is ignored. */
+  let locked = false;
+
+  function flip(index) {
+    const card = cards[index];
+    // Clicks that should do nothing: waiting for a wrong pair to turn back,
+    // a card that is already face up, or one that is already matched.
+    if (locked || card.flipped || card.matched) return;
+
+    card.flipped = true;
+    selected.push(card);
+    if (selected.length < 2) return;
+
+    const [first, second] = selected;
+    selected = [];
+
+    if (first.emoji === second.emoji) {
+      first.matched = true;
+      second.matched = true;
+      return;
+    }
+
+    // Not a pair: leave them visible for a moment so the player can remember them.
+    locked = true;
+    setTimeout(() => {
+      first.flipped = false;
+      second.flipped = false;
+      locked = false;
+    }, MISMATCH_DELAY);
+  }
 </script>
 
 <section class="memory-game">
@@ -17,9 +53,10 @@
       {#each cards as card, index (card.id)}
         <li>
           <button
-            class={['card', { flipped: card.flipped }]}
+            class={['card', { flipped: card.flipped, matched: card.matched }]}
             aria-label={card.flipped ? `Card ${index + 1}, ${card.emoji}` : `Card ${index + 1}, face down`}
-            onclick={() => (card.flipped = !card.flipped)}
+            aria-disabled={card.matched}
+            onclick={() => flip(index)}
           >
             <span class="inner">
               <span class="face back" aria-hidden="true"></span>
@@ -30,6 +67,11 @@
       {/each}
     </ul>
   </div>
+
+  <!-- {#if} shows its content only while the condition is true. -->
+  {#if cards.every((card) => card.matched)}
+    <p class="won">You won!</p>
+  {/if}
 </section>
 
 <!-- Styles in a .svelte file only apply to this file, so `.card` here
@@ -44,6 +86,9 @@
     --card-back: #ff3e00;
     --card-back-dot: rgb(255 255 255 / 0.18);
     --card-front: #ffffff;
+    --matched: #dafbe1;
+    --matched-border: #4ac26b;
+    --success: #1a7f37;
 
     display: grid;
     gap: 1rem;
@@ -63,6 +108,9 @@
       --focus: #4493f8;
       --card-back: #d93900;
       --card-front: #212830;
+      --matched: #12361f;
+      --matched-border: #2f9e5b;
+      --success: #4ac26b;
     }
   }
 
@@ -152,5 +200,21 @@
     background: var(--card-front);
     border: 2px solid var(--border);
     transform: rotateY(180deg);
+  }
+
+  .matched {
+    cursor: default;
+  }
+
+  .matched .front {
+    background: var(--matched);
+    border-color: var(--matched-border);
+  }
+
+  .won {
+    margin: 0;
+    color: var(--success);
+    font-size: 1.25rem;
+    font-weight: 600;
   }
 </style>
