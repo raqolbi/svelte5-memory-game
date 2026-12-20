@@ -1,6 +1,7 @@
 <!-- The whole game. It owns the state that several parts share (the current game,
-     the chosen board) and decides which screen to show. -->
+     the chosen board, the best scores) and decides which screen to show. -->
 <script>
+  import { loadBest, saveBest } from './lib/best-scores.js';
   import Board from './lib/Board.svelte';
   import { LEVELS } from './lib/deck.js';
   import { MemoryGame } from './lib/game.svelte.js';
@@ -19,10 +20,13 @@
   // null means no game yet, so the menu shows. $state.raw: Svelte only watches for a new
   // game being put here; the game object already tracks its own changes inside.
   let game = $state.raw(null);
+  let best = $state(loadBest());
+  let newRecord = $state(false);
 
   function start() {
     game?.destroy();
     game = new MemoryGame(level);
+    newRecord = false;
   }
 
   function backToMenu() {
@@ -30,8 +34,16 @@
     game = null;
   }
 
+  // The best score is saved right here, as a result of the click that wins the game.
+  // No $effect is needed for that: an effect is for keeping something outside Svelte in sync.
   function flip(index) {
-    game?.flip(index);
+    if (!game) return;
+    game.flip(index);
+    if (game.won) {
+      const result = saveBest(game.level, { moves: game.moves, seconds: game.seconds });
+      best = result.best;
+      newRecord = result.isNew;
+    }
   }
 
   // $effect runs after the page updates, and again whenever something it reads changes.
@@ -48,12 +60,19 @@
   $effect(() => () => game?.destroy());
 </script>
 
+<!-- <svelte:window> listens to the whole browser window: Escape goes back to the menu. -->
+<svelte:window
+  onkeydown={(event) => {
+    if (event.key === 'Escape' && game) backToMenu();
+  }}
+/>
+
 <section class="memory-game" lang={lang}>
   <h1>{t.title}</h1>
 
   {#if game}
     <div class="toolbar">
-      <Stats moves={game.moves} seconds={game.seconds} />
+      <Stats moves={game.moves} seconds={game.seconds} best={best[game.level]} />
       <div class="buttons">
         <button onclick={start}>{t.restart}</button>
         <button onclick={backToMenu}>{t.menu}</button>
@@ -76,6 +95,9 @@
              {#snippet actions()} is passed as its `actions` snippet. -->
         <Modal title={t.won}>
           <p>{t.wonSummary(game.moves, game.seconds)}</p>
+          {#if newRecord}
+            <p class="record">{t.newRecord}</p>
+          {/if}
 
           {#snippet actions()}
             <!-- {@attach} runs a function on the real element once it is on the page:
@@ -90,7 +112,7 @@
     </div>
   {:else}
     <p class="intro">{t.intro}</p>
-    <Menu bind:level onstart={start} />
+    <Menu bind:level {best} onstart={start} />
   {/if}
 </section>
 
@@ -166,6 +188,11 @@
   /* Lets the modal's backdrop cover exactly this area. */
   .play-area {
     position: relative;
+  }
+
+  .record {
+    color: var(--success);
+    font-weight: 600;
   }
 
   /* :global reaches past this component, so every button inside the game, in any
