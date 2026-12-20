@@ -1,26 +1,26 @@
 <!-- The whole game. It owns the state that several parts share (the current game,
      the chosen board, the best scores) and decides which screen to show. -->
-<script>
-  import { loadBest, saveBest } from './lib/best-scores.js';
+<script lang="ts">
+  import { loadBest, saveBest, type BestScores } from './lib/best-scores';
   import Board from './lib/Board.svelte';
-  import { LEVELS } from './lib/deck.js';
-  import { MemoryGame } from './lib/game.svelte.js';
-  import { setTexts, TEXTS } from './lib/i18n.js';
+  import { LEVELS, type Level } from './lib/deck';
+  import { MemoryGame } from './lib/game.svelte';
+  import { setTexts, TEXTS, type Lang } from './lib/i18n';
   import Menu from './lib/Menu.svelte';
   import Modal from './lib/Modal.svelte';
   import Stats from './lib/Stats.svelte';
 
   // Whoever places the game on a page can choose its language: <App lang="id" />.
-  let { lang = 'en' } = $props();
+  let { lang = 'en' }: { lang?: Lang } = $props();
 
   const t = $derived(TEXTS[lang]);
   setTexts(() => t);
 
-  let level = $state('easy');
+  let level = $state<Level>('easy');
   // null means no game yet, so the menu shows. $state.raw: Svelte only watches for a new
   // game being put here; the game object already tracks its own changes inside.
-  let game = $state.raw(null);
-  let best = $state(loadBest());
+  let game = $state.raw<MemoryGame | null>(null);
+  let best = $state<BestScores>(loadBest());
   let newRecord = $state(false);
 
   function start() {
@@ -36,7 +36,7 @@
 
   // The best score is saved right here, as a result of the click that wins the game.
   // No $effect is needed for that: an effect is for keeping something outside Svelte in sync.
-  function flip(index) {
+  function flip(index: number) {
     if (!game) return;
     game.flip(index);
     if (game.won) {
@@ -116,9 +116,9 @@
   {/if}
 </section>
 
-<!-- Styles in a .svelte file only apply to this file: `h1` here does not
-     change headings anywhere else on the page. -->
 <style>
+  /* All colours live here as variables. Child components use them with var(--name),
+     so changing the look of the whole game means changing only this list. */
   .memory-game {
     --radius: 12px;
     --text: #1f2328;

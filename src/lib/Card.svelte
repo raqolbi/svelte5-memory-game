@@ -1,11 +1,13 @@
 <!-- One card on the board. It only shows the card and reports clicks;
-     the rules about what a click does live in game.svelte.js. -->
-<script>
-  import { getTexts } from './i18n.js';
+     the rules about what a click does live in game.svelte.ts. -->
+<script lang="ts">
+  import type { Card } from './deck';
+  import { getTexts } from './i18n';
 
-  // `onflip` is a function from the parent. Calling it is how a child tells its parent
-  // that something happened: <Card {card} {index} {onflip} />.
-  let { card, index, onflip } = $props();
+  // $props() receives what the parent passes in: <Card {card} {index} {onflip} />.
+  // `onflip` is a function from the parent, which is how a child tells its parent something.
+  let { card, index, onflip }: { card: Card; index: number; onflip: (index: number) => void } =
+    $props();
 
   const t = getTexts();
 
@@ -19,7 +21,8 @@
   );
 </script>
 
-<!-- A real <button>, so it works with a mouse, a finger and the keyboard (Tab, Enter, Space). -->
+<!-- A real <button>, so it works with a mouse, a finger and the keyboard (Tab, Enter, Space).
+     The class list adds `flipped` and `matched` only when they are true; the CSS below uses them. -->
 <button
   class={['card', { flipped: card.flipped, matched: card.matched }]}
   aria-label={label}
@@ -32,6 +35,8 @@
   </span>
 </button>
 
+<!-- Styles in a .svelte file only apply to this component, so `.card` here
+     cannot clash with a `.card` anywhere else on the page. -->
 <style>
   .card {
     display: block;
