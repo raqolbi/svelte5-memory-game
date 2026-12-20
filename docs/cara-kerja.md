@@ -182,7 +182,7 @@ Tes berada di sebelah kode yang diperiksanya (`*.test.ts`) dan dijalankan dengan
 - Kartu punya `aria-label`, karena sisinya berupa gambar.
 - Fokus keyboard selalu terlihat (`:focus-visible`), dan pindah ke "Main lagi" saat kamu menang.
 - Warna teks memenuhi rasio kontras WCAG minimal 4,5:1.
-- Orang yang mematikan animasi di pengaturan sistemnya (`prefers-reduced-motion`) mendapat balikan kartu tanpa animasi.
+- Orang yang mematikan animasi di pengaturan sistemnya (`prefers-reduced-motion`) tidak mendapat animasi: kartu langsung terbalik, dan kartu yang dibagikan serta modal muncul tanpa gerakan. Balikan kartu dimatikan lewat CSS; transisi Svelte tidak mengikuti setelan itu dengan sendirinya, jadi `prefersReducedMotion` dari `svelte/motion` membuat durasinya 0.
 
 ## Daftar istilah
 

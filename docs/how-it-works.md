@@ -182,7 +182,7 @@ The tests live next to the code they check (`*.test.ts`) and run with `npm test`
 - Cards have an `aria-label`, since their faces are pictures.
 - Keyboard focus is always visible (`:focus-visible`), and moves to "Play again" when you win.
 - Text colours meet the WCAG contrast ratio of at least 4.5:1.
-- People who turn off animations in their system settings (`prefers-reduced-motion`) get an instant flip.
+- People who turn off animations in their system settings (`prefers-reduced-motion`) get none: the cards flip instantly, and the dealt cards and the modal appear without movement. The flip is switched off in CSS; Svelte's transitions do not follow that setting by themselves, so `prefersReducedMotion` from `svelte/motion` sets their duration to 0.
 
 ## Glossary
 

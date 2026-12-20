@@ -1,5 +1,6 @@
 <!-- The grid of cards. -->
 <script lang="ts">
+  import { prefersReducedMotion } from 'svelte/motion';
   import { scale } from 'svelte/transition';
   import CardView from './Card.svelte';
   import type { Card } from './deck';
@@ -17,9 +18,16 @@
     <!-- {#each} repeats the <li> once per card. `(card.id)` is the key: it tells Svelte
          which card is which, so it updates the right one instead of rebuilding them all.
          in:scale makes each card grow in, a little after the one before it (the delay).
-         |global lets it play when the whole board first appears, not only on later changes. -->
+         |global lets it play when the whole board first appears, not only on later changes.
+         prefersReducedMotion: no movement for people who turn animations off in their system. -->
     {#each cards as card, index (card.id)}
-      <li in:scale|global={{ start: 0.6, duration: 250, delay: index * 20 }}>
+      <li
+        in:scale|global={{
+          start: 0.6,
+          duration: prefersReducedMotion.current ? 0 : 250,
+          delay: prefersReducedMotion.current ? 0 : index * 20,
+        }}
+      >
         <CardView {card} {index} {onflip} />
       </li>
     {/each}
