@@ -110,7 +110,7 @@ Kunci itulah yang mencegah pemain cepat membuka kartu ketiga saat dua kartu yang
 
 - `isBetter()` menentukan skor mana yang menang: langkah lebih sedikit dulu, lalu waktu lebih cepat.
 - `loadBest()` membaca dan memeriksa data yang tersimpan. Siapa pun bisa mengubah `localStorage` lewat developer tools browser, jadi data yang tidak berbentuk skor diabaikan.
-- Setiap pemakaian `localStorage` dibungkus `try`/`catch`. Di beberapa mode penjelajahan pribadi, atau saat halaman dirender di server, `localStorage` tidak ada atau melempar error; game tetap jalan, hanya saja rekornya tidak tersimpan.
+- Setiap pemakaian `localStorage` dibungkus `try`/`catch`. Di beberapa mode penjelajahan pribadi, atau saat halaman dirender di server, `localStorage` tidak ada atau melempar error; game tetap jalan dan mengingat rekornya sampai halaman ditutup, karena `App` memberikan tabelnya sendiri ke `saveBest()`.
 
 ### `src/lib/i18n.ts`: teks dalam dua bahasa
 

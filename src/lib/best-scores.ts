@@ -35,15 +35,23 @@ export function loadBest(): BestScores {
   }
 }
 
-/** Saves `score` if it beats the stored one. Returns the updated table and whether it is a new record. */
-export function saveBest(level: Level, score: Score): { best: BestScores; isNew: boolean } {
-  const best = loadBest();
+/**
+ * Saves `score` if it beats the one in `current`, the table the caller already has
+ * (by default, what is stored). Returns the updated table and whether it is a new record.
+ */
+export function saveBest(
+  level: Level,
+  score: Score,
+  current: BestScores = loadBest(),
+): { best: BestScores; isNew: boolean } {
+  const best = { ...current };
   if (!isBetter(score, best[level])) return { best, isNew: false };
   best[level] = score;
   try {
     localStorage.setItem(KEY, JSON.stringify(best));
   } catch {
-    // Storage full or blocked: keep the record for this visit only.
+    // Storage full or blocked: the record is not saved, but the returned table still has it,
+    // so the caller can keep it for this visit.
   }
   return { best, isNew: true };
 }

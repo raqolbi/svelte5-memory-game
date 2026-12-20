@@ -110,7 +110,7 @@ The browser's `localStorage` keeps small pieces of text for a website, even afte
 
 - `isBetter()` decides which score wins: fewer moves first, then the faster time.
 - `loadBest()` reads and checks the stored data. Anyone can edit `localStorage` from the browser's developer tools, so anything that does not look like a score is ignored.
-- Every use of `localStorage` sits inside `try`/`catch`. In some private-browsing modes, or when the page is rendered on a server, it is missing or throws; the game keeps working, it just forgets the record.
+- Every use of `localStorage` sits inside `try`/`catch`. In some private-browsing modes, or when the page is rendered on a server, it is missing or throws; the game keeps working, and remembers the record until the page is closed, because `App` passes its own table to `saveBest()`.
 
 ### `src/lib/i18n.ts`: text in two languages
 

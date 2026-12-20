@@ -40,7 +40,8 @@
     if (!game) return;
     game.flip(index);
     if (game.won) {
-      const result = saveBest(game.level, { moves: game.moves, seconds: game.seconds });
+      // `best` goes along, so a record from this visit still counts if saving failed.
+      const result = saveBest(game.level, { moves: game.moves, seconds: game.seconds }, best);
       best = result.best;
       newRecord = result.isNew;
     }

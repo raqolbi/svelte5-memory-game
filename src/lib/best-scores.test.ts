@@ -45,6 +45,9 @@ describe('loadBest and saveBest', () => {
   it('works without localStorage', () => {
     vi.stubGlobal('localStorage', undefined);
     expect(loadBest()).toEqual({});
-    expect(saveBest('easy', { moves: 8, seconds: 10 }).isNew).toBe(true);
+    const first = saveBest('easy', { moves: 8, seconds: 10 });
+    expect(first.isNew).toBe(true);
+    // Nothing could be saved, but the table from the first call still holds this visit's record.
+    expect(saveBest('easy', { moves: 11, seconds: 5 }, first.best).isNew).toBe(false);
   });
 });
