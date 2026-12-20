@@ -1,4 +1,6 @@
 <script>
+  import { prefersReducedMotion } from 'svelte/motion';
+  import { scale } from 'svelte/transition';
   import Board from './lib/Board.svelte';
   import { createDeck, LEVELS } from './lib/deck.js';
   import { formatTime } from './lib/format.js';
@@ -96,10 +98,20 @@
       </div>
     </div>
 
-    <Board {cards} cols={LEVELS[level].cols} onflip={flip} />
+    <!-- {#key} rebuilds the board whenever `cards` is a new deck, so the cards
+         deal in again instead of quietly changing in place. -->
+    {#key cards}
+      <Board {cards} cols={LEVELS[level].cols} onflip={flip} />
+    {/key}
 
     {#if won}
-      <p class="won">You won! {moves} moves in {formatTime(seconds)}.</p>
+      <!-- transition: plays when the element appears and again when it goes away. -->
+      <p
+        class="won"
+        transition:scale={{ start: 0.9, duration: prefersReducedMotion.current ? 0 : 200 }}
+      >
+        You won! {moves} moves in {formatTime(seconds)}.
+      </p>
     {/if}
   {:else}
     <p class="intro">Flip two cards at a time and find every pair.</p>

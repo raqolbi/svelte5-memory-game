@@ -100,4 +100,11 @@
     background: var(--matched);
     border-color: var(--matched-border);
   }
+
+  /* People who turn off animations in their system settings get an instant flip. */
+  @media (prefers-reduced-motion: reduce) {
+    .inner {
+      transition: none;
+    }
+  }
 </style>
