@@ -1,18 +1,21 @@
 <!-- The numbers above the board. It only displays what it is given. -->
 <script>
   import { formatTime } from './format.js';
+  import { getTexts } from './i18n.js';
 
   let { moves, seconds } = $props();
+
+  const t = getTexts();
 </script>
 
 <!-- <dl> is a list of names (dt) and values (dd), which is what these numbers are. -->
 <dl class="stats">
   <div>
-    <dt>Moves</dt>
+    <dt>{t().moves}</dt>
     <dd>{moves}</dd>
   </div>
   <div>
-    <dt>Time</dt>
+    <dt>{t().time}</dt>
     <dd>{formatTime(seconds)}</dd>
   </div>
 </dl>
