@@ -1,12 +1,12 @@
 <!-- The whole game. It owns the state that several parts share (the current game,
      the chosen board) and decides which screen to show. -->
 <script>
-  import { scale } from 'svelte/transition';
   import Board from './lib/Board.svelte';
   import { LEVELS } from './lib/deck.js';
   import { MemoryGame } from './lib/game.svelte.js';
   import { setTexts, TEXTS } from './lib/i18n.js';
   import Menu from './lib/Menu.svelte';
+  import Modal from './lib/Modal.svelte';
   import Stats from './lib/Stats.svelte';
 
   // Whoever places the game on a page can choose its language: <App lang="id" />.
@@ -60,18 +60,30 @@
       </div>
     </div>
 
-    <!-- {#key} rebuilds the board whenever `game` is a new game, so the cards
-         deal in again instead of quietly changing in place. -->
-    {#key game}
-      <Board cards={game.cards} cols={LEVELS[game.level].cols} onflip={flip} />
-    {/key}
+    <div class="play-area">
+      <!-- {#key} rebuilds the board whenever `game` is a new game, so the cards
+           deal in again instead of quietly changing in place. -->
+      {#key game}
+        <Board cards={game.cards} cols={LEVELS[game.level].cols} onflip={flip} />
+      {/key}
 
-    {#if game.won}
-      <!-- transition: plays when the element appears and again when it goes away. -->
-      <p class="won" transition:scale={{ start: 0.9, duration: 200 }}>
-        {t.won} {t.wonSummary(game.moves, game.seconds)}
-      </p>
-    {/if}
+      {#if game.won}
+        <!-- Everything between the tags becomes the modal's `children` snippet;
+             {#snippet actions()} is passed as its `actions` snippet. -->
+        <Modal title={t.won}>
+          <p>{t.wonSummary(game.moves, game.seconds)}</p>
+
+          {#snippet actions()}
+            <!-- {@attach} runs a function on the real element once it is on the page:
+                 here it moves the keyboard focus to this button. -->
+            <button class="primary" onclick={start} {@attach (node) => node.focus()}>
+              {t.playAgain}
+            </button>
+            <button onclick={backToMenu}>{t.menu}</button>
+          {/snippet}
+        </Modal>
+      {/if}
+    </div>
   {:else}
     <p class="intro">{t.intro}</p>
     <Menu bind:level onstart={start} />
@@ -96,6 +108,7 @@
     --matched: #dafbe1;
     --matched-border: #4ac26b;
     --success: #1a7f37;
+    --backdrop: rgb(255 255 255 / 0.6);
 
     display: grid;
     gap: 1rem;
@@ -119,6 +132,7 @@
       --matched: #12361f;
       --matched-border: #2f9e5b;
       --success: #4ac26b;
+      --backdrop: rgb(0 0 0 / 0.5);
     }
   }
 
@@ -145,11 +159,9 @@
     gap: 0.5rem;
   }
 
-  .won {
-    margin: 0;
-    color: var(--success);
-    font-size: 1.25rem;
-    font-weight: 600;
+  /* Lets the modal's backdrop cover exactly this area. */
+  .play-area {
+    position: relative;
   }
 
   /* :global reaches past this component, so every button inside the game, in any

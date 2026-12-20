@@ -18,6 +18,7 @@ export const TEXTS = {
     menu: 'Menu',
     won: 'You won!',
     wonSummary: (moves, seconds) => `${moves} moves in ${formatTime(seconds)}.`,
+    playAgain: 'Play again',
     // The labels below are read out by screen readers, since the cards show no words.
     board: 'Cards',
     cardHidden: (n) => `Card ${n}, face down`,
@@ -37,6 +38,7 @@ export const TEXTS = {
     menu: 'Menu',
     won: 'Kamu menang!',
     wonSummary: (moves, seconds) => `${moves} langkah dalam ${formatTime(seconds)}.`,
+    playAgain: 'Main lagi',
     board: 'Kartu',
     cardHidden: (n) => `Kartu ${n}, tertutup`,
     cardShown: (n, emoji) => `Kartu ${n}, ${emoji}`,
