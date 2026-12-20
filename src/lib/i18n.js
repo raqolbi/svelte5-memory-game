@@ -1,0 +1,50 @@
+// Every word the game shows, in English and Indonesian. Components never hard-code text;
+// they ask for it here, so adding a language means adding one more block below.
+
+import { createContext } from 'svelte';
+import { formatTime } from './format.js';
+
+export const TEXTS = {
+  en: {
+    title: 'Memory Match',
+    intro: 'Flip two cards at a time and find every pair.',
+    chooseLevel: 'Choose a board',
+    easy: 'Easy · 4×4',
+    hard: 'Hard · 6×6',
+    play: 'Play',
+    moves: 'Moves',
+    time: 'Time',
+    restart: 'New game',
+    menu: 'Menu',
+    won: 'You won!',
+    wonSummary: (moves, seconds) => `${moves} moves in ${formatTime(seconds)}.`,
+    // The labels below are read out by screen readers, since the cards show no words.
+    board: 'Cards',
+    cardHidden: (n) => `Card ${n}, face down`,
+    cardShown: (n, emoji) => `Card ${n}, ${emoji}`,
+    cardMatched: (n, emoji) => `Card ${n}, ${emoji}, matched`,
+  },
+  id: {
+    title: 'Tebak Pasangan',
+    intro: 'Buka dua kartu sekaligus dan temukan semua pasangannya.',
+    chooseLevel: 'Pilih papan',
+    easy: 'Mudah · 4×4',
+    hard: 'Sulit · 6×6',
+    play: 'Main',
+    moves: 'Langkah',
+    time: 'Waktu',
+    restart: 'Main lagi',
+    menu: 'Menu',
+    won: 'Kamu menang!',
+    wonSummary: (moves, seconds) => `${moves} langkah dalam ${formatTime(seconds)}.`,
+    board: 'Kartu',
+    cardHidden: (n) => `Kartu ${n}, tertutup`,
+    cardShown: (n, emoji) => `Kartu ${n}, ${emoji}`,
+    cardMatched: (n, emoji) => `Kartu ${n}, ${emoji}, sudah cocok`,
+  },
+};
+
+// Context passes a value from a component to everything inside it, without handing it
+// down as a prop through every layer. App.svelte calls setTexts; any component inside
+// can call getTexts. It holds a function (a getter) so a change of language still shows.
+export const [getTexts, setTexts] = createContext();

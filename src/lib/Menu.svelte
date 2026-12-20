@@ -1,13 +1,13 @@
 <!-- The start screen: pick a board and press Play. -->
 <script>
+  import { getTexts } from './i18n.js';
+
   // $bindable lets the parent write <Menu bind:level />: when the player picks a board here,
   // the parent's `level` changes too. Normal props only flow from parent to child.
   let { level = $bindable('easy'), onstart } = $props();
 
-  const levels = [
-    { value: 'easy', label: 'Easy · 4×4' },
-    { value: 'hard', label: 'Hard · 6×6' },
-  ];
+  const t = getTexts();
+  const levels = ['easy', 'hard'];
 </script>
 
 <!-- A real <form>, so pressing Enter starts the game too.
@@ -20,17 +20,17 @@
   }}
 >
   <fieldset>
-    <legend>Choose a board</legend>
-    {#each levels as option (option.value)}
-      <label class={{ selected: level === option.value }}>
+    <legend>{t().chooseLevel}</legend>
+    {#each levels as option (option)}
+      <label class={{ selected: level === option }}>
         <!-- bind:group ties the radio buttons to `level`: picking one sets `level`,
              and changing `level` from code selects the matching button. -->
-        <input type="radio" name="level" value={option.value} bind:group={level} />
-        <span class="name">{option.label}</span>
+        <input type="radio" name="level" value={option} bind:group={level} />
+        <span class="name">{t()[option]}</span>
       </label>
     {/each}
   </fieldset>
-  <button type="submit" class="primary">Play</button>
+  <button type="submit" class="primary">{t().play}</button>
 </form>
 
 <style>

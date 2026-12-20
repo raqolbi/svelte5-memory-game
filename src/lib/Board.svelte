@@ -3,13 +3,16 @@
   import { prefersReducedMotion } from 'svelte/motion';
   import { scale } from 'svelte/transition';
   import CardView from './Card.svelte';
+  import { getTexts } from './i18n.js';
 
   let { cards, cols, onflip } = $props();
+
+  const t = getTexts();
 </script>
 
 <!-- style:--cols hands the number of columns to the CSS below (and to Card.svelte). -->
 <div class="board" style:--cols={cols}>
-  <ul aria-label="Cards">
+  <ul aria-label={t().board}>
     <!-- {#each} repeats the <li> once per card. `(card.id)` is the key: it tells Svelte
          which card is which, so it updates the right one instead of rebuilding them all.
          in:scale makes each card grow in, a little after the one before it (the delay).

@@ -1,120 +1,83 @@
+<!-- The whole game. It owns the state that several parts share (the current game,
+     the chosen board) and decides which screen to show. -->
 <script>
   import { prefersReducedMotion } from 'svelte/motion';
   import { scale } from 'svelte/transition';
   import Board from './lib/Board.svelte';
-  import { createDeck, LEVELS } from './lib/deck.js';
-  import { formatTime } from './lib/format.js';
+  import { LEVELS } from './lib/deck.js';
+  import { MemoryGame } from './lib/game.svelte.js';
+  import { setTexts, TEXTS } from './lib/i18n.js';
   import Menu from './lib/Menu.svelte';
   import Stats from './lib/Stats.svelte';
 
-  /** How long two different cards stay face up before turning back, in ms. */
-  const MISMATCH_DELAY = 800;
+  // Whoever places the game on a page can choose its language: <App lang="id" />.
+  let { lang = 'en' } = $props();
+
+  const t = $derived(TEXTS[lang]);
+  setTexts(() => t);
 
   let level = $state('easy');
-  // false shows the menu, true shows the board.
-  let playing = $state(false);
-  let cards = $state([]);
-  let moves = $state(0);
-  let seconds = $state(0);
-
-  // $derived is worked out from other state and kept up to date by Svelte.
-  const won = $derived(cards.length > 0 && cards.every((card) => card.matched));
-  // The game is under way from the first card on, even while a wrong pair is face down again.
-  const status = $derived(
-    won ? 'won' : moves > 0 || cards.some((card) => card.flipped) ? 'playing' : 'ready',
-  );
-
-  // Plain variables: nothing on the page shows them, so they do not need $state.
-  let selected = [];
-  /** True while two different cards are face up, so a third click is ignored. */
-  let locked = false;
-  let timeout;
+  // null means no game yet, so the menu shows. $state.raw: Svelte only watches for a new
+  // game being put here; the game object already tracks its own changes inside.
+  let game = $state.raw(null);
 
   function start() {
-    clearTimeout(timeout);
-    cards = createDeck(LEVELS[level].pairs);
-    moves = 0;
-    seconds = 0;
-    selected = [];
-    locked = false;
-    playing = true;
+    game?.destroy();
+    game = new MemoryGame(level);
   }
 
   function backToMenu() {
-    clearTimeout(timeout);
-    playing = false;
+    game?.destroy();
+    game = null;
   }
 
   function flip(index) {
-    const card = cards[index];
-    // Clicks that should do nothing: waiting for a wrong pair to turn back,
-    // a card that is already face up, or one that is already matched.
-    if (locked || card.flipped || card.matched) return;
-
-    card.flipped = true;
-    selected.push(card);
-    if (selected.length < 2) return;
-
-    // Two cards are face up: that is one move.
-    const [first, second] = selected;
-    selected = [];
-    moves += 1;
-
-    if (first.emoji === second.emoji) {
-      first.matched = true;
-      second.matched = true;
-      return;
-    }
-
-    // Not a pair: leave them visible for a moment so the player can remember them.
-    locked = true;
-    timeout = setTimeout(() => {
-      first.flipped = false;
-      second.flipped = false;
-      locked = false;
-    }, MISMATCH_DELAY);
+    game?.flip(index);
   }
 
   // $effect runs after the page updates, and again whenever something it reads changes.
   // Here it starts a one-second timer while a game is being played. The function it
   // returns runs before the next run (or when the component goes away), stopping the timer.
   $effect(() => {
-    if (!playing || status !== 'playing') return;
-    const id = setInterval(() => (seconds += 1), 1000);
+    const current = game;
+    if (current?.status !== 'playing') return;
+    const id = setInterval(() => current.tick(), 1000);
     return () => clearInterval(id);
   });
+
+  // Clear a pending flip-back if the whole game is removed from the page.
+  $effect(() => () => game?.destroy());
 </script>
 
-<section class="memory-game">
-  <h1>Memory Match</h1>
+<section class="memory-game" lang={lang}>
+  <h1>{t.title}</h1>
 
-  <!-- {#if} … {:else} shows one of two screens: the game, or the menu. -->
-  {#if playing}
+  {#if game}
     <div class="toolbar">
-      <Stats {moves} {seconds} />
+      <Stats moves={game.moves} seconds={game.seconds} />
       <div class="buttons">
-        <button onclick={start}>New game</button>
-        <button onclick={backToMenu}>Menu</button>
+        <button onclick={start}>{t.restart}</button>
+        <button onclick={backToMenu}>{t.menu}</button>
       </div>
     </div>
 
-    <!-- {#key} rebuilds the board whenever `cards` is a new deck, so the cards
+    <!-- {#key} rebuilds the board whenever `game` is a new game, so the cards
          deal in again instead of quietly changing in place. -->
-    {#key cards}
-      <Board {cards} cols={LEVELS[level].cols} onflip={flip} />
+    {#key game}
+      <Board cards={game.cards} cols={LEVELS[game.level].cols} onflip={flip} />
     {/key}
 
-    {#if won}
+    {#if game.won}
       <!-- transition: plays when the element appears and again when it goes away. -->
       <p
         class="won"
         transition:scale={{ start: 0.9, duration: prefersReducedMotion.current ? 0 : 200 }}
       >
-        You won! {moves} moves in {formatTime(seconds)}.
+        {t.won} {t.wonSummary(game.moves, game.seconds)}
       </p>
     {/if}
   {:else}
-    <p class="intro">Flip two cards at a time and find every pair.</p>
+    <p class="intro">{t.intro}</p>
     <Menu bind:level onstart={start} />
   {/if}
 </section>
