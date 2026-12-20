@@ -80,11 +80,15 @@
     </div>
 
     <div class="play-area">
-      <!-- {#key} rebuilds the board whenever `game` is a new game, so the cards
-           deal in again instead of quietly changing in place. -->
-      {#key game}
-        <Board cards={game.cards} cols={LEVELS[game.level].cols} onflip={flip} />
-      {/key}
+      <!-- inert: while the win dialog is open, the cards behind it can't be clicked
+           or reached with Tab, so the keyboard focus never hides under the dialog. -->
+      <div inert={game.won}>
+        <!-- {#key} rebuilds the board whenever `game` is a new game, so the cards
+             deal in again instead of quietly changing in place. -->
+        {#key game}
+          <Board cards={game.cards} cols={LEVELS[game.level].cols} onflip={flip} />
+        {/key}
+      </div>
 
       {#if game.won}
         <!-- Everything between the tags becomes the modal's `children` snippet;

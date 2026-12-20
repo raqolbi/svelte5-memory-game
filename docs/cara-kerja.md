@@ -131,6 +131,7 @@ App memegang state yang dipakai bersama oleh beberapa komponen dan menentukan la
 - **Menyimpan skor tanpa effect.** Skor terbaik disimpan di dalam `flip()`, tepat setelah klik yang membuat menang. Kesalahan yang sering terjadi adalah memakai `$effect` untuk bereaksi saat `won` menjadi true; mengerjakannya di tempat kejadiannya lebih sederhana dan lebih mudah diikuti.
 - **Timer dengan `$effect`.** Timer hidup di luar Svelte (berupa `setInterval` milik browser), jadi ini memang tugas yang pas untuk effect. Effect menyalakan timer saat status `playing`, dan fungsi yang dikembalikannya mematikan timer. Svelte menjalankan fungsi pembersih itu sebelum effect jalan lagi, jadi tidak pernah ada dua timer sekaligus.
 - **`{#key game}`** membangun ulang papan untuk setiap game baru, supaya animasi kartu dibagikan diputar lagi.
+- **`inert`** pada papan selama game sudah dimenangkan menjauhkan klik dan tombol Tab dari kartu di belakang dialog menang.
 - **Snippet.** Isi di antara `<Modal>` dan `</Modal>` serta blok `{#snippet actions()}` dikirim ke modal sebagai potongan markup.
 - **`{@attach}`** menjalankan fungsi pada elemen sungguhan begitu elemen itu ada di halaman; di sini fungsinya memindahkan fokus keyboard ke tombol "Main lagi".
 - **`<svelte:window onkeydown>`** mendengarkan tombol Escape di seluruh jendela dan kembali ke menu.

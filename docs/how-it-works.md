@@ -131,6 +131,7 @@ App owns the state that several components share and decides which screen to sho
 - **Saving the score without an effect.** The best score is saved inside `flip()`, right after the click that wins. A common mistake is to use `$effect` to react to `won` becoming true; doing the work where it happens is simpler and easier to follow.
 - **The timer with `$effect`.** A timer lives outside Svelte (it is a browser `setInterval`), so this is a real job for an effect. The effect starts the timer when the status is `playing`, and the function it returns stops it. Svelte runs that cleanup before the effect runs again, so there is never more than one timer.
 - **`{#key game}`** rebuilds the board for every new game, so the deal-in animation plays again.
+- **`inert`** on the board while the game is won keeps clicks and the Tab key away from the cards behind the win dialog.
 - **Snippets.** The content between `<Modal>` and `</Modal>` and the `{#snippet actions()}` block are passed to the modal as pieces of markup.
 - **`{@attach}`** runs a function on a real element once it is on the page; here it moves keyboard focus to "Play again".
 - **`<svelte:window onkeydown>`** listens for Escape anywhere in the window and returns to the menu.
