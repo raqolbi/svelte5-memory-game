@@ -1,25 +1,31 @@
 // Best scores, saved in the browser's localStorage so they survive a page reload.
 // localStorage only stores text, so the scores are turned into JSON and back.
 
+import type { Level } from './deck';
+
+export type Score = { moves: number; seconds: number };
+export type BestScores = Partial<Record<Level, Score>>;
+
 const KEY = 'svelte5-memory-game:best';
 
 // Stored data can be edited by anyone in the browser's dev tools, so check its shape.
-function isScore(value) {
+function isScore(value: unknown): value is Score {
   if (typeof value !== 'object' || value === null) return false;
-  return Number.isInteger(value.moves) && Number.isInteger(value.seconds);
+  const { moves, seconds } = value as Record<string, unknown>;
+  return Number.isInteger(moves) && Number.isInteger(seconds);
 }
 
 /** Fewer moves wins; on a tie, the faster time wins. */
-export function isBetter(score, best) {
+export function isBetter(score: Score, best: Score | undefined): boolean {
   if (!best) return true;
   if (score.moves !== best.moves) return score.moves < best.moves;
   return score.seconds < best.seconds;
 }
 
-export function loadBest() {
+export function loadBest(): BestScores {
   try {
     const parsed = JSON.parse(localStorage.getItem(KEY) ?? '{}');
-    const result = {};
+    const result: BestScores = {};
     if (isScore(parsed.easy)) result.easy = parsed.easy;
     if (isScore(parsed.hard)) result.hard = parsed.hard;
     return result;
@@ -30,7 +36,7 @@ export function loadBest() {
 }
 
 /** Saves `score` if it beats the stored one. Returns the updated table and whether it is a new record. */
-export function saveBest(level, score) {
+export function saveBest(level: Level, score: Score): { best: BestScores; isNew: boolean } {
   const best = loadBest();
   if (!isBetter(score, best[level])) return { best, isNew: false };
   best[level] = score;
