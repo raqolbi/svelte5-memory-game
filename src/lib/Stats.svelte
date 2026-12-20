@@ -1,9 +1,10 @@
 <!-- Moves, time and best score above the board. It only displays what it is given. -->
-<script>
-  import { formatTime } from './format.js';
-  import { getTexts } from './i18n.js';
+<script lang="ts">
+  import type { Score } from './best-scores';
+  import { formatTime } from './format';
+  import { getTexts } from './i18n';
 
-  let { moves, seconds, best } = $props();
+  let { moves, seconds, best }: { moves: number; seconds: number; best?: Score } = $props();
 
   const t = getTexts();
 </script>
