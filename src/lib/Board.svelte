@@ -2,10 +2,11 @@
 <script>
   import CardView from './Card.svelte';
 
-  let { cards, onflip } = $props();
+  let { cards, cols, onflip } = $props();
 </script>
 
-<div class="board">
+<!-- style:--cols hands the number of columns to the CSS below (and to Card.svelte). -->
+<div class="board" style:--cols={cols}>
   <ul aria-label="Cards">
     <!-- {#each} repeats the <li> once per card. `(card.id)` is the key: it tells Svelte
          which card is which, so it updates the right one instead of rebuilding them all. -->
@@ -26,7 +27,7 @@
 
   ul {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(var(--cols), 1fr);
     gap: clamp(4px, 1.6cqi, 10px);
     margin: 0;
     padding: 0;
