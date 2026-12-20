@@ -1,14 +1,20 @@
 <!-- The start screen: pick a board and press Play. -->
-<script>
-  import { formatTime } from './format.js';
-  import { getTexts } from './i18n.js';
+<script lang="ts">
+  import type { BestScores } from './best-scores';
+  import type { Level } from './deck';
+  import { formatTime } from './format';
+  import { getTexts } from './i18n';
 
   // $bindable lets the parent write <Menu bind:level />: when the player picks a board here,
   // the parent's `level` changes too. Normal props only flow from parent to child.
-  let { level = $bindable('easy'), best, onstart } = $props();
+  let {
+    level = $bindable('easy'),
+    best,
+    onstart,
+  }: { level?: Level; best: BestScores; onstart: () => void } = $props();
 
   const t = getTexts();
-  const levels = ['easy', 'hard'];
+  const levels: Level[] = ['easy', 'hard'];
 </script>
 
 <!-- A real <form>, so pressing Enter starts the game too.
