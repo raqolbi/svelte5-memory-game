@@ -11,7 +11,7 @@ A small card game for learning [Svelte 5](https://svelte.dev). Flip two cards at
 It is two things at once:
 
 1. **A game you can play.** A board of face-down cards hides pairs of emoji. You turn over two cards per move. If they match, they stay open. If not, they turn back after a moment, and you try to remember where they were. Find every pair in as few moves as you can.
-2. **A project to learn from.** It is the example app for the series *Learning Svelte 5 from Scratch* on [raqolbi.my.id](https://raqolbi.my.id) (coming soon). The code is small, every file explains itself with comments written for beginners, and [docs/how-it-works.md](docs/how-it-works.md) walks through it from the first click to the final score.
+2. **A project to learn from.** It is the example app for the series [*Svelte 5 from Scratch*](https://raqolbi.my.id/notes/series/svelte5/) on raqolbi.my.id, where each part adds one feature and every article has the game running right in the page. The code is small, every file explains itself with comments written for beginners, and [docs/how-it-works.md](docs/how-it-works.md) walks through it from the first click to the final score.
 
 ### Why a memory game?
 

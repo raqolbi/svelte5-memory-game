@@ -11,7 +11,7 @@ Game kartu kecil untuk belajar [Svelte 5](https://svelte.dev). Buka dua kartu se
 Repo ini punya dua fungsi sekaligus:
 
 1. **Game yang bisa dimainkan.** Papan berisi kartu tertutup menyembunyikan pasangan emoji. Tiap langkah, kamu membuka dua kartu. Kalau sama, keduanya tetap terbuka. Kalau beda, keduanya tertutup lagi setelah sebentar, dan kamu harus mengingat letaknya. Temukan semua pasangan dengan langkah sesedikit mungkin.
-2. **Proyek untuk dipelajari.** Ini aplikasi contoh untuk seri *Belajar Svelte 5 dari Nol* di [raqolbi.my.id/id/](https://raqolbi.my.id/id/) (segera terbit). Kodenya kecil, tiap file dijelaskan lewat komentar yang ditulis untuk pemula, dan [docs/cara-kerja.md](docs/cara-kerja.md) membahasnya dari klik pertama sampai skor akhir.
+2. **Proyek untuk dipelajari.** Ini aplikasi contoh untuk seri [*Belajar Svelte 5 dari Nol*](https://raqolbi.my.id/id/notes/series/svelte5/) di raqolbi.my.id, yang menambahkan satu fitur di setiap bagian dan menampilkan game-nya langsung di setiap artikel. Kodenya kecil, tiap file dijelaskan lewat komentar yang ditulis untuk pemula, dan [docs/cara-kerja.md](docs/cara-kerja.md) membahasnya dari klik pertama sampai skor akhir.
 
 ### Kenapa game tebak pasangan?
 
