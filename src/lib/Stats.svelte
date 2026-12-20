@@ -1,6 +1,8 @@
 <!-- The numbers above the board. It only displays what it is given. -->
 <script>
-  let { moves } = $props();
+  import { formatTime } from './format.js';
+
+  let { moves, seconds } = $props();
 </script>
 
 <!-- <dl> is a list of names (dt) and values (dd), which is what these numbers are. -->
@@ -8,6 +10,10 @@
   <div>
     <dt>Moves</dt>
     <dd>{moves}</dd>
+  </div>
+  <div>
+    <dt>Time</dt>
+    <dd>{formatTime(seconds)}</dd>
   </div>
 </dl>
 
@@ -29,7 +35,7 @@
     margin: 0;
     font-size: 1.15rem;
     font-weight: 600;
-    /* Every digit gets the same width, so the numbers do not wobble as they change. */
+    /* Every digit gets the same width, so the timer does not wobble as it counts. */
     font-variant-numeric: tabular-nums;
   }
 </style>
