@@ -89,7 +89,7 @@ won = $derived(this.cards.length > 0 && this.cards.every((card) => card.matched)
 ```
 
 - `cards`, `moves`, `seconds` and `locked` are `$state`. Svelte also tracks changes deep inside `cards`, so `card.flipped = true` is enough to update that card on screen.
-- `won` and `status` are `$derived`. They are never set by hand; Svelte recalculates them when the cards change, so they can never be out of date.
+- `won` and `status` are `$derived`. They are never set by hand; Svelte recalculates them when the cards or the move count change, so they can never be out of date. `status` stays `playing` from the first card until the last pair, even while a wrong pair has turned face down again.
 - `#selected` and `#timeout` start with `#`, which makes them private. They are not `$state`, because nothing on screen shows them.
 
 `flip(index)` holds every rule of the game:
@@ -170,7 +170,7 @@ The tests live next to the code they check (`*.test.ts`) and run with `npm test`
 | File | What it checks |
 | --- | --- |
 | `deck.test.ts` | Every emoji appears exactly twice; cards start face down; there are enough emoji |
-| `game.test.ts` | Matching pairs stay open; wrong pairs turn back after the delay; the board locks meanwhile; a game is won after every pair; time only counts while playing |
+| `game.test.ts` | Matching pairs stay open; wrong pairs turn back after the delay; the board locks meanwhile; a game is won after every pair; time only counts while playing, and keeps counting after a wrong pair |
 | `best-scores.test.ts` | Which score is better; saving keeps the best per board; broken or missing storage does not crash |
 | `format.test.ts` | Seconds become `m:ss` |
 

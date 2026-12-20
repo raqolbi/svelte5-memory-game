@@ -29,7 +29,7 @@ Untuk siapa saja yang sudah sedikit mengenal HTML, CSS, dan JavaScript, dan ingi
 - Bisa dimainkan dengan mouse, sentuhan, atau keyboard, dan bisa dibaca pembaca layar
 - Mode terang dan gelap, mengikuti pengaturan perangkat
 - Teks bahasa Inggris dan Indonesia
-- 17 tes otomatis untuk aturan main
+- 18 tes otomatis untuk aturan main
 
 ## Menjalankan di komputermu
 

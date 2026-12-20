@@ -99,6 +99,18 @@ describe('MemoryGame', () => {
     expect(game.seconds).toBe(2);
   });
 
+  it('keeps the clock running after a wrong pair turns back', () => {
+    const game = new MemoryGame('easy');
+    const [a, b] = pairsOf(game).mismatch;
+    game.flip(a);
+    game.flip(b);
+    vi.advanceTimersByTime(MISMATCH_DELAY);
+    expect(game.cards.some((card) => card.flipped)).toBe(false);
+    expect(game.status).toBe('playing');
+    game.tick();
+    expect(game.seconds).toBe(1);
+  });
+
   it('cancels a pending flip-back when destroyed', () => {
     const game = new MemoryGame('easy');
     const [a, b] = pairsOf(game).mismatch;

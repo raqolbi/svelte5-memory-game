@@ -29,7 +29,7 @@ Anyone who knows a little HTML, CSS and JavaScript and wants to see how a Svelte
 - Works with a mouse, a finger or the keyboard, and with screen readers
 - Light and dark mode, following your device setting
 - English and Indonesian text
-- 17 automated tests for the game rules
+- 18 automated tests for the game rules
 
 ## Run it on your computer
 

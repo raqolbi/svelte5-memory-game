@@ -23,8 +23,9 @@ export class MemoryGame {
   // $derived fields are worked out from other state and kept up to date by Svelte.
   // Nobody sets `won` by hand, so it can never disagree with the cards.
   won = $derived(this.cards.length > 0 && this.cards.every((card) => card.matched));
+  // Under way from the first card on, even while a wrong pair is face down again.
   status: Status = $derived(
-    this.won ? 'won' : this.cards.some((card) => card.flipped) ? 'playing' : 'ready',
+    this.won ? 'won' : this.moves > 0 || this.cards.some((card) => card.flipped) ? 'playing' : 'ready',
   );
 
   // Fields starting with # are private: only code inside this class can use them.

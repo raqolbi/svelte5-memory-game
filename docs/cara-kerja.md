@@ -89,7 +89,7 @@ won = $derived(this.cards.length > 0 && this.cards.every((card) => card.matched)
 ```
 
 - `cards`, `moves`, `seconds`, dan `locked` adalah `$state`. Svelte juga memantau perubahan jauh di dalam `cards`, jadi `card.flipped = true` sudah cukup untuk memperbarui kartu itu di layar.
-- `won` dan `status` adalah `$derived`. Keduanya tidak pernah diisi manual; Svelte menghitung ulang saat kartu berubah, jadi nilainya tidak mungkin ketinggalan.
+- `won` dan `status` adalah `$derived`. Keduanya tidak pernah diisi manual; Svelte menghitung ulang saat kartu atau jumlah langkah berubah, jadi nilainya tidak mungkin ketinggalan. `status` tetap `playing` sejak kartu pertama sampai pasangan terakhir, termasuk saat pasangan yang salah sudah tertutup lagi.
 - `#selected` dan `#timeout` diawali `#`, yang membuatnya privat. Keduanya bukan `$state`, karena tidak ada yang ditampilkan di layar.
 
 `flip(index)` memuat semua aturan main:
@@ -170,7 +170,7 @@ Tes berada di sebelah kode yang diperiksanya (`*.test.ts`) dan dijalankan dengan
 | File | Yang diperiksa |
 | --- | --- |
 | `deck.test.ts` | Tiap emoji muncul tepat dua kali; kartu mulai dalam keadaan tertutup; jumlah emoji cukup |
-| `game.test.ts` | Pasangan yang cocok tetap terbuka; pasangan salah tertutup lagi setelah jeda; papan terkunci selama jeda itu; game dimenangkan setelah semua pasangan ketemu; waktu hanya berjalan saat bermain |
+| `game.test.ts` | Pasangan yang cocok tetap terbuka; pasangan salah tertutup lagi setelah jeda; papan terkunci selama jeda itu; game dimenangkan setelah semua pasangan ketemu; waktu hanya berjalan saat bermain, dan tetap berjalan setelah pasangan yang salah |
 | `best-scores.test.ts` | Skor mana yang lebih baik; penyimpanan menjaga rekor terbaik per papan; penyimpanan yang rusak atau tidak ada tidak membuat crash |
 | `format.test.ts` | Detik berubah jadi `m:ss` |
 
